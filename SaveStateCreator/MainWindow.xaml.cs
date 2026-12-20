@@ -1,15 +1,8 @@
 ﻿using System.Diagnostics;
 using System.IO;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace SaveStateCreator
 {
@@ -23,7 +16,11 @@ namespace SaveStateCreator
             InitializeComponent();
 
             ShowMainGUI(true);
-            btd6SavePath = Saving.GetSavePath();
+            var profiles = Saving.GetAllProfiles();
+            if (profiles.Count == 1)
+                btd6SavePath = profiles[0].SavePath;
+            else if (profiles.Count > 1)
+                btd6SavePath = ChooseProfile(profiles);
             if (!System.IO.Path.Exists(Saving.appdataPath))
                 Directory.CreateDirectory(System.IO.Path.Combine(Saving.appdataPath));
             if (btd6SavePath is null)
@@ -347,6 +344,30 @@ namespace SaveStateCreator
         private void ButtonGoBack_Click(object sender, RoutedEventArgs e)
         {
             ShowMainGUI(true);
+        }
+
+        string? ChooseProfile(List<Saving.SteamProfile> profiles)
+        {
+            string? chosen = null;
+            var list = new ListBox { Margin = new Thickness(10) };
+            foreach (var p in profiles)
+                list.Items.Add(new ListBoxItem { Content = $"{p.Name} ({p.AccountId})", Tag = p.SavePath });
+
+            var win = new Window
+            {
+                Title = "Select a Steam profile",
+                Width = 350,
+                Height = 250,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                Content = list
+            };
+            list.SelectionChanged += (s, e) =>
+            {
+                chosen = (list.SelectedItem as ListBoxItem)?.Tag as string;
+                win.Close();
+            };
+            win.ShowDialog();
+            return chosen;
         }
     }
 }

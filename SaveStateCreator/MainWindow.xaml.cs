@@ -10,7 +10,7 @@ namespace SaveStateCreator
     {
         string? btd6SavePath;
         public static string currentSaveName = "Profile.Save";
-        const string LABEL_TITLE_CONTENT = "BTD6 Save State Creator V2.0";
+        const string LABEL_TITLE_CONTENT = "BTD6 Save State Creator V2.1";
         public MainWindow()
         {
             InitializeComponent();
